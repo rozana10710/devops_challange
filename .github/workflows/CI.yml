@@ -1,0 +1,54 @@
+# This workflow will do a clean installation of node dependencies, cache/restore them, build the source code and run tests across different versions of node
+# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-nodejs
+
+name: CI pipeline
+
+on:
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  CI:
+
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: codebase/rdicidr-0.1.0
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Use Node.js 
+      uses: actions/setup-node@v4
+      with:
+        node-version-file: codebase/rdicidr-0.1.0/.npmrc
+        cache: 'npm'
+        cache-dependency-path: codebase/rdicidr-0.1.0/package-lock.json
+
+
+    - name: install dependencies
+      id: install
+      run: npm install
+
+    - name: lint
+      id: lint
+      run: npm run lint
+
+    - name: test
+      id: test
+      run: CI=true npm run test
+
+    - name: summary
+      if: always()
+      run: |
+        echo "## Tests summary" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "### Lint" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "- Status: ${{ steps.lint.outcome }}" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "### Test" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "- Status: ${{ steps.test.outcome }}" >> $GITHUB_STEP_SUMMARY
+        echo "### build" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "- Status: ${{ steps.build.outcome }}" >> $GITHUB_STEP_SUMMARY
