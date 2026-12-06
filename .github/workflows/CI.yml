@@ -1,54 +1,57 @@
-# This workflow will do a clean installation of node dependencies, cache/restore them, build the source code and run tests across different versions of node
-# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-nodejs
-
-name: CI pipeline
+name: CI
 
 on:
   pull_request:
-    branches: [ "main" ]
+    branches: [ main ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
-  CI:
-
+  ci:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: codebase/rdicidr-0.1.0
     steps:
-    - uses: actions/checkout@v4
+      - name : Checkout code
+        uses: actions/checkout@v3
+      - name: setup
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: codebase/rdicidr-0.1.0/.nvmrc
+          cache: "npm"
+          cache-dependency-path: codebase/rdicidr-0.1.0/package-lock.json
+      - name: install
+        id: install
+        run: npm install
 
-    - name: Use Node.js 
-      uses: actions/setup-node@v4
-      with:
-        node-version-file: codebase/rdicidr-0.1.0/.npmrc
-        cache: 'npm'
-        cache-dependency-path: codebase/rdicidr-0.1.0/package-lock.json
+      - name: lint
+        id: lint
+        if: steps.install.outcome == 'success'
+        run: npm run lint
 
+      - name: test
+        id: test
+        if: steps.install.outcome == 'success'
+        run: CI=true npm run test
 
-    - name: install dependencies
-      id: install
-      run: npm install
+      - name: build
+        id: build
+        if: steps.install.outcome == 'success'
+        run: npm run build
 
-    - name: lint
-      id: lint
-      run: npm run lint
+      - name : summary
+        if: always()
+        run: |
+          echo "## CI Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- Install: ${{ steps.install.outcome }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Lint: ${{ steps.lint.outcome }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Test: ${{ steps.test.outcome }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Build: ${{ steps.build.outcome }}" >> $GITHUB_STEP_SUMMARY
 
-    - name: test
-      id: test
-      run: CI=true npm run test
-
-    - name: summary
-      if: always()
-      run: |
-        echo "## Tests summary" >> $GITHUB_STEP_SUMMARY
-        echo "" >> $GITHUB_STEP_SUMMARY
-        echo "### Lint" >> $GITHUB_STEP_SUMMARY
-        echo "" >> $GITHUB_STEP_SUMMARY
-        echo "- Status: ${{ steps.lint.outcome }}" >> $GITHUB_STEP_SUMMARY
-        echo "" >> $GITHUB_STEP_SUMMARY
-        echo "### Test" >> $GITHUB_STEP_SUMMARY
-        echo "" >> $GITHUB_STEP_SUMMARY
-        echo "- Status: ${{ steps.test.outcome }}" >> $GITHUB_STEP_SUMMARY
-        echo "### build" >> $GITHUB_STEP_SUMMARY
-        echo "" >> $GITHUB_STEP_SUMMARY
-        echo "- Status: ${{ steps.build.outcome }}" >> $GITHUB_STEP_SUMMARY
