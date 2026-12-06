@@ -1,21 +1,28 @@
-FROM node:15 as builder
+# ---------- Build stage: compile the React app into static files ----------
+# Node 15 matches .nvmrc and the engines field (npm 7, enforced by engine-strict in .npmrc)
+FROM node:15.5.1 AS builder
 
-WORKDIR
+WORKDIR /app
 
-COPY
+# Copy dependency manifests first so the npm layer stays cached until they change
+COPY package.json package-lock.json .npmrc ./
 
-RUN 
+RUN npm ci --no-audit --no-fund
 
-COPY
+COPY public ./public
+COPY src ./src
 
-RUN 
+RUN npm run build
 
-FROM
+# ---------- Runtime stage: serve the static build with non-root nginx on 8080 ----------
+FROM nginxinc/nginx-unprivileged:1.27-alpine
 
-WORKDIR
+WORKDIR /usr/share/nginx/html
 
-COPY
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/build .
 
-RUN 
 
-ENTRYPOINT 
+EXPOSE 8080
+
+ENTRYPOINT ["nginx", "-g", "daemon off;"]
