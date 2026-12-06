@@ -17,7 +17,7 @@ permissions:
 env:
   AWS_REGION: eu-west-1
   CLUSTER: rdicidr
-  IMAGE: 701109631751.dkr.ecr.eu-west-1.amazonaws.com/rdicidr:${{ github.sha }}
+  IMAGE: 701109631751.dkr.ecr.eu-west-1.amazonaws.com/rdicidr:${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
 
 jobs:
   deploy:
