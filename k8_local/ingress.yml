@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: rdicidr
+  namespace: production
+spec:
+  rules:
+  - host: "fsl-challenge.me"
+    http:
+      paths:
+      - pathType: Prefix
+        path: "/"
+        backend:
+          service:
+            name: rdicidr
+            port:
+              number: 8080
