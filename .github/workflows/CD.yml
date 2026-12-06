@@ -31,7 +31,7 @@ jobs:
       - name: aws credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::701109631751:role/eksctl-rdicidr-cluster-ServiceRole-jQFxABc2hSlp
+          role-to-assume: arn:aws:iam::701109631751:role/githubactions
           aws-region: ${{ env.AWS_REGION }}
 
       - name: login to ecr
