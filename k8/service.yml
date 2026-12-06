@@ -10,25 +10,3 @@ spec:
   ports:
     - name: http
       port: 8080
----
-apiVersion: apps/v1
-kind: StatefulSet
-metadata:
-  name: rdicidr
-  namespace: production
-spec:
-  serviceName: rdicidr
-  replicas: 3
-  selector:
-    matchLabels:
-      app: rdicidr
-  template:
-    metadata:
-      labels:
-        app: rdicidr
-    spec:
-      containers:
-        - name: rdicidr
-          image: rdicidr:0.1.0
-          ports:
-            - containerPort: 8080

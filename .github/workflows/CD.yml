@@ -17,7 +17,7 @@ permissions:
 env:
   AWS_REGION: eu-west-1
   CLUSTER: rdicidr
-  IMAGE: 701109631751.dkr.ecr.eu-west-1.amazonaws.com/rdicidr:${{ github.sha }}
+  IMAGE: 701109631751.dkr.ecr.eu-west-1.amazonaws.com/rdicidr:${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
 
 jobs:
   deploy:
@@ -31,7 +31,7 @@ jobs:
       - name: aws credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::701109631751:role/eksctl-rdicidr-cluster-ServiceRole-jQFxABc2hSlp
+          role-to-assume: arn:aws:iam::701109631751:role/githubactions
           aws-region: ${{ env.AWS_REGION }}
 
       - name: login to ecr
