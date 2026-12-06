@@ -10,5 +10,4 @@ images:
     newTag: latest
 
 patches:
-  - path: ingress-alb.yml
-  - path: drop-namespace.yml
+  - path: ingress_alb.yml
