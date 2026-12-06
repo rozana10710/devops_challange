@@ -1,21 +1,27 @@
-FROM node:15 as builder
 
-WORKDIR
+FROM node:15.5.1 AS builder
 
-COPY
+WORKDIR /app
 
-RUN 
 
-COPY
+COPY package.json package-lock.json .npmrc ./
 
-RUN 
+RUN npm ci --no-audit --no-fund
 
-FROM
+COPY public ./public
+COPY src ./src
 
-WORKDIR
+RUN npm run build
 
-COPY
+# ---------- Runtime stage: serve the static build with non-root nginx on 8080 ----------
+FROM nginxinc/nginx-unprivileged:1.27-alpine
 
-RUN 
+WORKDIR /usr/share/nginx/html
 
-ENTRYPOINT 
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/build .
+
+
+EXPOSE 8080
+
+ENTRYPOINT ["nginx", "-g", "daemon off;"]
